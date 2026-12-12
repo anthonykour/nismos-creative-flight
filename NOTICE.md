@@ -11,3 +11,18 @@ The WebAssembly module uses the unmodified Horizon mod SDK, including horizon-mo
 The mod's Rust source and build instructions are included in this repository. The SDK path is set in Cargo.toml. The package also contains the source and Cargo.lock. Refer to [Cargo.lock](Cargo.lock) for the dependency versions, including build-time dependencies, and the respective crate distributions for their notices. Rust standard library components retain their [upstream licensing](https://github.com/rust-lang/rust/blob/1.99.1/COPYRIGHT).
 
 This is an independent community project. It is not endorsed by Horizon, Mojang or Microsoft.
+
+
+## SDK source and relinking
+
+This package uses Horizon's LGPL-3.0-or-later mod runtime. The GNU LGPL v3
+and GPL v3 are included at the root of this archive. The original mod license
+does not restrict copying, modifying or redistributing the SDK under its own terms.
+
+To rebuild with a modified SDK, extract this .hmod as a ZIP. Follow README.md
+to install Rust 1.99.1 and the pinned build tool. Obtain the matching SDK source
+from the Horizon source revision linked above. Use the matching SDK layout
+under .horizon/sdk/api, apply your library changes there, and rebuild with
+cargo horizon-mod build --wasm using the local modified SDK. If the pinned
+tool restores the SDK, build the tool from the same revision with the changes
+applied to its SDK inputs. The mod sources and lockfile are included.
