@@ -23,7 +23,11 @@ On Linux the default instance used for testing was `~/.local/share/horizon/`. If
 | `/fly on` | Enable flight or resume flying during a controlled descent |
 | `/fly off` | Disable flight and begin a protected descent if airborne |
 
-Normal descent targets 0.16 blocks per tick. Holding Sneak changes that to 0.48. The landing protection applies only during this descent. It ends on landing, entering water or lava, mounting, changing dimensions, logging out, respawning or turning flight back on. Land before quitting or removing the mod. Flight permission can persist in player data, so use `/fly off` on the ground before uninstalling.
+Normal descent targets 0.16 blocks per tick. Holding Sneak changes that to 0.48. The landing protection applies only during this descent. It ends on landing, entering water or lava, mounting, changing dimensions, respawning or turning flight back on. 
+
+## Rejoining a world
+
+Version 1.0.1 saves active Survival flight in player data and restores it when you rejoin. Start flying with 1.0.1 before relying on recovery. Older saves may lack the new state. Protected descent recovery is also included but has not been verified in-game. Land before quitting during a descent or removing the mod. Flight permission can persist in player data, so use `/fly off` on the ground before uninstalling.
 
 ## Multiplayer
 
