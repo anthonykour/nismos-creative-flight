@@ -27,7 +27,7 @@ Normal descent targets 0.16 blocks per tick. Holding Sneak changes that to 0.48.
 
 ## Rejoining a world
 
-Version 1.0.1 saves active Survival flight in player data and restores it when you rejoin. Start flying with 1.0.1 before relying on recovery. Older saves may lack the new state. Protected descent recovery is also included but has not been verified in-game. Land before quitting during a descent or removing the mod. Flight permission can persist in player data, so use `/fly off` on the ground before uninstalling.
+Version 1.0.1 saves active Survival flight in player data and restores it when you rejoin. Start flying with 1.0.1 before relying on recovery. Older saves may lack the new state. If you log out during a protected descent, the controlled descent resumes when you rejoin. Both mid-flight and mid-descent reconnects were tested in-game on Nightly 2026-12-06. Land before removing the mod. Flight permission can persist in player data, so use `/fly off` on the ground before uninstalling.
 
 ## Multiplayer
 
