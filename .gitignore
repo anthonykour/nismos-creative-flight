@@ -1,0 +1,5 @@
+/target/
+/.horizon/
+*.hmod
+*.backup
+src/lib.rs.*
