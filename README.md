@@ -1,2 +1,46 @@
-# nismos-creative-flight
-Nismo's Creative Flight by Nismo6921 — use /fly in Survival, descend safely, and hold Shift to descend faster. Built for Horizon Nightly 2026-12-06.
+# Nismo's Creative Flight
+
+**By Nismo6921** · Horizon Nightly 2026-12-06 (`11cd443`) · Minecraft 26.3
+
+Fly in Survival with a double tap of Jump. Turn flight off in midair to descend at a steady pace. Hold Sneak (Shift by default) to descend three times faster, then release it to slow down.
+
+[Download the latest release](https://github.com/anthonykour/nismos-creative-flight/releases/latest) · [Report a problem](https://github.com/anthonykour/nismos-creative-flight/issues/new)
+
+## Install
+
+1. Close Horizon. Download `nismos_creative_flight.hmod` from the release assets.
+2. Put it in the instance's `horizon-mods` folder beside your other mods. Replace any earlier copy.
+3. Open `horizon-mods.txt` beside `options.txt`. Add or update the line `mod.nismos_creative_flight:true`.
+4. Restart Horizon, enter a Survival world and type `/fly on`. Double-tap Jump to take off.
+
+On Linux the default instance used for testing was `~/.local/share/horizon/`. If the command is missing, check the enabled line and the mod's load status under **Options → Mods**.
+
+## Commands
+
+| Command | Effect |
+| --- | --- |
+| `/fly` | Toggle your own flight permission |
+| `/fly on` | Enable flight or resume flying during a controlled descent |
+| `/fly off` | Disable flight and begin a protected descent if airborne |
+
+Normal descent targets 0.16 blocks per tick. Holding Sneak changes that to 0.48. The landing protection applies only during this descent. It ends on landing, entering water or lava, mounting, changing dimensions, logging out, respawning or turning flight back on. Land before quitting or removing the mod. Flight permission can persist in player data, so use `/fly off` on the ground before uninstalling.
+
+## Multiplayer
+
+The server handles the commands. **Every Survival player can use them** on a host running this mod. There is no operator check. Installing it on your client alone cannot grant flight on another server. Dedicated server behavior is unverified.
+
+## Build
+
+Use Rust 1.99.1 with rust-src and the Horizon tooling from the SDK revision pinned in Cargo.toml. From the repository root in fish:
+
+```fish
+rustup toolchain install 1.99.1 --component rust-src --target wasm32-unknown-unknown
+rustup override set 1.99.1
+set sdk 11cd4438f756aa5ed1fb90802dfde0cf7a9e38be
+cargo install --locked --git https://gitlab.com/horizon-rust/horizon --rev $sdk cargo-horizon-mod
+set -gx HORIZON_SDK_BASE https://dl.playhorizon.dev
+cargo horizon-mod build --wasm
+cargo horizon-mod fits target/horizon-mod/nismos_creative_flight.hmod --build $sdk
+```
+
+The SDK is downloaded during the build. Other Horizon nightlies may require a rebuild.
