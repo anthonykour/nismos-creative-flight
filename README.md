@@ -48,3 +48,11 @@ cargo horizon-mod fits target/horizon-mod/nismos_creative_flight.hmod --build $s
 ```
 
 The SDK is downloaded during the build. Other Horizon nightlies may require a rebuild.
+
+## Multiplayer notice
+
+The server must install this mod to grant Survival flight. Installation enables the command for every Survival player, with no operator check. Flight permission may persist in player data. Turn it off on the ground before removing the mod. Some servers may disallow this feature or flag it through anti-cheat. Check the server rules before use.
+
+## License
+
+© 2026 Nismo6921 · [CC BY-NC-SA 4.0](LICENSE) for the original mod code and documentation. Third-party components retain their own licenses. See [NOTICE.md](NOTICE.md).
