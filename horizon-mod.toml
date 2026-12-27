@@ -1,6 +1,6 @@
 id = "nismos_creative_flight"
 name = "Nismo's Creative Flight"
-version = "1.0.2"
+version = "1.0.3"
 description = "Enables Creative-style flight in Survival mode while preserving normal Survival gameplay."
 authors = ["Nismo6921"]
 # A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
@@ -8,7 +8,3 @@ api = "0.2"
 side = "both"
 # registries: "May add blocks, items, mob effects and entity types to your worlds".
 capabilities = ["registries"]
-
-[wasm]
-sha512 = "c0052477db7ab66fb5c39e8f2009bb597b1cd1c37b3f421032807c0406afbeeb233c4ba4ea23a571b5e8d0268045bc2992291e4b51ff2d6a64fa61431671f973"
-toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

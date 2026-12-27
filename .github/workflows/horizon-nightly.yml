@@ -1,0 +1,82 @@
+name: Horizon nightly WASM
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 4,10,16,22 * * *'
+  push:
+    branches: [maintenance/nightly-wasm]
+permissions:
+  contents: read
+concurrency:
+  group: horizon-nightly-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.event.repository.visibility == 'public' && github.repository_owner == 'anthonykour' && !github.event.repository.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      sdk: ${{ steps.verify.outputs.sdk }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Horizon tooling
+        run: cargo +stable install --locked --git https://github.com/horizon-rust/horizon --rev 0342a42bd8279d6d5ba4b06ef6f3271b797f5667 cargo-horizon-mod
+      - name: Resolve nightly and test a fresh WASM build
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset HORIZON_SDK_BASE
+          probe=$(mktemp -d)/sdk_probe
+          cargo horizon-mod new "$probe" --template wasm --horizon nightly
+          sdk=$(jq -er '.build.commit' "$probe/.horizon/sdk/sdk.json")
+          rust=$(jq -er '.toolchain.rust' "$probe/.horizon/sdk/sdk.json")
+          [[ "$sdk" =~ ^[a-f0-9]{40}$ && "$rust" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "SDK $sdk / Rust $rust"
+          rustup toolchain install "$rust" --profile minimal --component rust-src --target wasm32-unknown-unknown
+          export RUSTUP_TOOLCHAIN="$rust"
+          pin=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["metadata"]["horizon"]["sdk"])')
+          if [[ "$pin" != "$sdk" ]]; then
+            cargo horizon-mod update --horizon "$sdk"
+          fi
+          cargo horizon-mod build --wasm
+          file=target/horizon-mod/$(python3 -c 'import tomllib; print(tomllib.load(open("horizon-mod.toml","rb"))["id"])').hmod
+          cargo horizon-mod check "$file"
+          cargo horizon-mod fits "$file" --build "$sdk"
+          sha256sum "$file"
+          echo "Verified $(basename "$file") against $sdk using Rust $rust" >> "$GITHUB_STEP_SUMMARY"
+          echo "sdk=$sdk" >> "$GITHUB_OUTPUT"
+  candidate:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Create a review branch for a new SDK without changing main
+        env:
+          SDK: ${{ needs.build.outputs.sdk }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SDK" =~ ^[a-f0-9]{40}$ ]]
+          old=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["metadata"]["horizon"]["sdk"])')
+          [[ "$old" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$old" != "$SDK" ]] || exit 0
+          branch="nightly/$SDK"
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch"; then exit 0; fi
+          sed -i "s/$old/$SDK/g" Cargo.toml NOTICE.md
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("horizon-mod.toml")
+          p.write_text(re.sub(r"(?ms)^\[wasm\]\s*.*?(?=^\[|\Z)", "", p.read_text()))
+          PY
+          git add Cargo.toml NOTICE.md horizon-mod.toml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Prepare WASM rebuild against Horizon $SDK"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Review $branch before updating version, docs, and publishing." >> "$GITHUB_STEP_SUMMARY"
