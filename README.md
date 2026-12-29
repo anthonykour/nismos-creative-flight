@@ -24,6 +24,7 @@ On Linux the default instance used for testing was `~/.local/share/horizon/`. If
 | `/fly` | Toggle your own flight permission |
 | `/fly on` | Enable flight or resume flying during a controlled descent |
 | `/fly off` | Disable flight and begin a protected descent if airborne |
+| `/flyspeed <1\|2\|3>` | Set your flight speed to 1× (normal), 2× or 3× without toggling flight |
 
 Normal descent targets 0.16 blocks per tick. Holding Sneak changes that to 0.48. The landing protection applies only during this descent. It ends on landing, entering water or lava, mounting, changing dimensions, respawning or turning flight back on. 
 

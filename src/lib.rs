@@ -18,6 +18,24 @@ fn say(host: &mut dyn ServerHost, p: PlayerRef, msg: &str) {
     let _ = p.tell(host, Text::literal(format!("[Nismo's Creative Flight] {msg}")));
 }
 
+// Horizon's default flying speed. Always scale from this base, even on repeated commands.
+const BASE_FLY_SPEED: f32 = 0.05;
+
+fn flyspeed(host: &mut dyn ServerHost, p: PlayerRef, level: u8) {
+    if p.game_mode(host) != Some(GameMode::Survival) {
+        return say(host, p, "Flight commands are for Survival only.");
+    }
+    let Some(mut abilities) = p.abilities(host) else {
+        return say(host, p, "Could not read flight speed.");
+    };
+    abilities.fly_speed = BASE_FLY_SPEED * f32::from(level);
+    if p.set_abilities(host, abilities) {
+        say(host, p, &format!("Flight speed set to {level}x."));
+    } else {
+        say(host, p, "Could not change flight speed.");
+    }
+}
+
 // Vertical speed in blocks per tick. Horizontal movement stays player-controlled.
 const DESCENT_Y: f64 = -0.16;
 const FAST_DESCENT_Y: f64 = -0.48;
@@ -206,14 +224,26 @@ impl Mod {
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
-        for usage in ["fly","fly on","fly off"] {
+        for usage in ["fly", "fly on", "fly off", "flyspeed", "flyspeed 1", "flyspeed 2", "flyspeed 3"] {
             event.commands.push(Command::new(usage));
         }
     }
 
     fn registered_player_command(&self, host: &mut dyn ServerHost, event: &mut RegisteredPlayerCommandEvent<'_>) -> Flow {
         let mut words = event.raw.split_whitespace();
-        if words.next() != Some("fly") { return Flow::Continue; }
+        match words.next() {
+            Some("flyspeed") => {
+                match (words.next(), words.next()) {
+                    (Some("1"), None) => flyspeed(host, event.player, 1),
+                    (Some("2"), None) => flyspeed(host, event.player, 2),
+                    (Some("3"), None) => flyspeed(host, event.player, 3),
+                    _ => say(host, event.player, "Usage: /flyspeed <1|2|3>"),
+                }
+                return Flow::Cancel;
+            }
+            Some("fly") => {}
+            _ => return Flow::Continue,
+        }
         match (words.next(),words.next()) {
             (None,None) => self.flight(host,event.player,None),
             (Some("on"),None) => self.flight(host,event.player,Some(true)),
