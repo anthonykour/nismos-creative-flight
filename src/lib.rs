@@ -1,4 +1,4 @@
-//! Nismo's Creative Flight by Nismo6921. Horizon 11cd443.
+//! Nismo's Creative Flight by Nismo6921. Horizon 66610a2.
 //! Server-authoritative Survival permissions and one protected descent per airborne flight exit.
 use mod_api::{self, Command, PlayerLoggedInEvent, Tag, Flow, GameMode, Hooks, LivingFallEvent, LoopContext, LoopSide, ServerStoppedEvent, PlayerRef, PlayerLoggedOutEvent,
     PlayerChangedDimensionEvent, PlayerRespawnedEvent, RegisterCommandsEvent,
@@ -17,6 +17,8 @@ struct Mod {
 fn say(host: &mut dyn ServerHost, p: PlayerRef, msg: &str) {
     let _ = p.tell(host, Text::literal(format!("[Nismo's Creative Flight] {msg}")));
 }
+
+mod speed;
 
 // Vertical speed in blocks per tick. Horizontal movement stays player-controlled.
 const DESCENT_Y: f64 = -0.16;
@@ -124,6 +126,7 @@ impl Mod {
         self.joining.lock().unwrap().remove(&id);
         self.descents.lock().unwrap().insert(id,e.id());
         a.may_fly = false;
+        a.fly_speed = speed::NORMAL;
         a.flying = false;
         let _ = p.set_abilities(host,a);
         let _ = descend(host,p);
@@ -172,7 +175,10 @@ impl Mod {
         }
         let mut abilities = old;
         abilities.may_fly = enable;
-        if !enable { abilities.flying = false; }
+        if !enable {
+            abilities.flying = false;
+            abilities.fly_speed = speed::NORMAL;
+        }
         else if active { abilities.flying = true; }
         if abilities != old && !p.set_abilities(host,abilities) {
             return say(host,p,"Could not change fly mode.");
@@ -206,14 +212,43 @@ impl Mod {
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
     fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
-        for usage in ["fly","fly on","fly off"] {
+        for usage in ["fly","fly on","fly off","speed","speed 0","speed 1","speed 2","speed 3","speed 4","speed 5",
+                      "flyspeed","flyspeed 0","flyspeed 1","flyspeed 2","flyspeed 3","flyspeed 4","flyspeed 5"] {
             event.commands.push(Command::new(usage));
         }
     }
 
     fn registered_player_command(&self, host: &mut dyn ServerHost, event: &mut RegisteredPlayerCommandEvent<'_>) -> Flow {
         let mut words = event.raw.split_whitespace();
-        if words.next() != Some("fly") { return Flow::Continue; }
+        match words.next() {
+            Some("speed" | "flyspeed") => {
+                let p = event.player;
+                let message = match speed::parse(words) {
+                    None => "Usage: /speed <0|1|2|3|4|5>",
+                    Some(_) if p.game_mode(host) != Some(GameMode::Survival) =>
+                        "Flight commands are for Survival only.",
+                    Some((value, reply)) => match p.abilities(host) {
+                        None => "Could not read flight abilities.",
+                        Some(a) if !a.may_fly && value != speed::NORMAL =>
+                            "Enable flight with /fly on first.",
+                        Some(mut a) => {
+                            a.fly_speed = value;
+                            if !p.set_abilities(host, a) {
+                                "Could not change flight speed."
+                            } else if p.abilities(host).is_some_and(|now| (now.fly_speed - value).abs() < 1e-6) {
+                                reply
+                            } else {
+                                "Could not verify the new flight speed."
+                            }
+                        }
+                    }
+                };
+                say(host, p, message);
+                return Flow::Cancel;
+            }
+            Some("fly") => {}
+            _ => return Flow::Continue,
+        }
         match (words.next(),words.next()) {
             (None,None) => self.flight(host,event.player,None),
             (Some("on"),None) => self.flight(host,event.player,Some(true)),
