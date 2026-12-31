@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install Horizon tooling
-        run: cargo +stable install --locked --git https://github.com/horizon-rust/horizon --rev 0342a42bd8279d6d5ba4b06ef6f3271b797f5667 cargo-horizon-mod
+        run: cargo +stable install --locked --git https://github.com/horizon-rust/horizon --rev 66610a21ef0f07dd79a9c333f58d96a10c3b4186 cargo-horizon-mod
       - name: Resolve nightly and test a fresh WASM build
         id: verify
         shell: bash

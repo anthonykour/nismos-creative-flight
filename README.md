@@ -2,7 +2,7 @@
 
 **Build candidate 1.0.3** — Pending gameplay testing.
 
-**By Nismo6921** · Horizon Nightly 2026-12-25 (`0342a42`) · Minecraft 26.4.1
+**By Nismo6921** · Horizon Nightly 2026-12-30 (`66610a2`) · Minecraft 26.4.1
 
 Fly in Survival with a double tap of Jump. Turn flight off in midair to descend at a steady pace. Hold Sneak (Shift by default) to descend three times faster, then release it to slow down.
 
@@ -42,7 +42,7 @@ Use Rust 1.99.1 with rust-src and the Horizon tooling from the SDK revision pinn
 ```fish
 rustup toolchain install 1.99.1 --component rust-src --target wasm32-unknown-unknown
 rustup override set 1.99.1
-set sdk 0342a42bd8279d6d5ba4b06ef6f3271b797f5667
+set sdk 66610a21ef0f07dd79a9c333f58d96a10c3b4186
 cargo install --locked --git https://github.com/horizon-rust/horizon --rev $sdk cargo-horizon-mod
 set -e HORIZON_SDK_BASE
 cargo horizon-mod build --wasm
