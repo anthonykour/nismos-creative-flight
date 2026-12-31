@@ -6,11 +6,11 @@
 
 Fly in Survival with a double tap of Jump. Turn flight off in midair to descend at a steady pace. Hold Sneak (Shift by default) to descend three times faster, then release it to slow down.
 
-[Previous published release](https://github.com/anthonykour/nismos-creative-flight/releases/latest) · [Report a problem](https://github.com/anthonykour/nismos-creative-flight/issues/new)
+[Download 1.1.0](https://github.com/anthonykour/nismos-creative-flight/releases/download/v1.1.0/nismos_creative_flight.hmod) · [Report a problem](https://github.com/anthonykour/nismos-creative-flight/issues/new)
 
 ## Install
 
-1. Close Horizon. For 1.1.0, follow the [build instructions](#build) and use `target/horizon-mod/nismos_creative_flight.hmod`.
+1. Close Horizon and download the .hmod file above.
 2. Put it in the instance's `horizon-mods` folder beside your other mods. Replace any earlier copy.
 3. Open `horizon-mods.txt` beside `options.txt`. Add or update the line `mod.nismos_creative_flight:true`.
 4. Restart Horizon, enter a Survival world and type `/fly on`. Double-tap Jump to take off.
