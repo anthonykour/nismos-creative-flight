@@ -1,0 +1,32 @@
+name: Publish verified nismos_creative_flight v1.1.0
+on:
+  push:
+    branches: ['publish/v1.1.0-66610a2']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'anthonykour/nismos-creative-flight'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify, publish and download the release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo '377f085fefdd5dd5b0253a11dfcdd737072fb87e927ba7b06004432c57616aff  nismos_creative_flight.hmod' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          unzip -tq nismos_creative_flight.hmod
+          for path in Cargo.toml Cargo.lock src/lib.rs horizon-mod.toml src/speed.rs; do
+            unzip -p nismos_creative_flight.hmod "$path" | cmp - "$path"
+          done
+          gh release create v1.1.0 nismos_creative_flight.hmod SHA256SUMS --target 7133545e778a56c0b84474fa4fc186899a465eab --title "Nismo's Creative Flight 1.1.0" --notes-file release-notes.md
+          mkdir verify
+          gh release download v1.1.0 -D verify -p nismos_creative_flight.hmod
+          (cd verify && sha256sum -c ../SHA256SUMS)
+          gh release view v1.1.0 --json url,isDraft,isPrerelease,assets --jq '[.url,.isDraft,.isPrerelease,.assets[].name]'
+          echo "Verified 377f085fefdd5dd5b0253a11dfcdd737072fb87e927ba7b06004432c57616aff"
