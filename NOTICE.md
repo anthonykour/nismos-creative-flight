@@ -6,7 +6,7 @@
 
 The noncommercial restriction applies only to the author's original material. It does not change the licenses of Horizon, Rust, dependencies or other third-party components. You may modify and relink the LGPL components and reverse engineer the combined work for debugging those modifications.
 
-The WebAssembly module uses the unmodified Horizon mod SDK, including horizon-mod-api, horizon-mod-vocab and horizon-mod-runtime, under LGPL-3.0-or-later. See [LGPL v3](LICENSE.LGPL-3.0.txt) and [GPL v3](LICENSE.GPL-3.0.txt). [Horizon source at the pinned revision](https://github.com/horizon-rust/horizon/tree/66610a21ef0f07dd79a9c333f58d96a10c3b4186).
+The WebAssembly module uses the unmodified Horizon mod SDK, including horizon-mod-api, horizon-mod-vocab and horizon-mod-runtime, under LGPL-3.0-or-later. See [LGPL v3](LICENSE.LGPL-3.0.txt) and [GPL v3](LICENSE.GPL-3.0.txt). [Horizon source at the pinned revision](https://github.com/horizon-rust/horizon/tree/0632bb989214233e82dcd837950a521c15d97d02).
 
 The mod's Rust source and build instructions are included in this repository. The SDK path is set in Cargo.toml. The package also contains the source and Cargo.lock. Refer to [Cargo.lock](Cargo.lock) for the dependency versions, including build-time dependencies, and the respective crate distributions for their notices. Rust standard library components retain their [upstream licensing](https://github.com/rust-lang/rust/blob/1.99.1/COPYRIGHT).
 
